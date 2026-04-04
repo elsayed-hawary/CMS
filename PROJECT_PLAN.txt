@@ -1,0 +1,715 @@
+
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║          CMS PRO — خطة المشروع الكاملة + تقرير الحالة الحالية                  ║
+║          Multi-Tenant CMS SaaS Platform — Full Plan & Status Report             ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+تاريخ آخر تحديث: أبريل 2026
+Last Updated: April 2026
+
+══════════════════════════════════════════════════════════════════════════════════
+ 1. نظرة عامة على المشروع | Project Overview
+══════════════════════════════════════════════════════════════════════════════════
+
+نظام إدارة محتوى متعدد المستأجرين (Multi-Tenant CMS SaaS) مكون من موقعين
+منفصلين تماماً (كود، واجهة، خادم مستقل لكل منهما) تتشارك نفس ملفات البيانات:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  الموقع الأول  │ منصة العملاء (Client Platform)   │ المنفذ: 5000           │
+│  الموقع الثاني │ منصة الإدارة (Owner Platform)    │ المنفذ: 8080           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+الربط الوحيد بين الموقعين: ملفات JSON في مجلد /data/
+لكل موقع: Backend خاص به + Frontend خاص به + منطق عمل مستقل.
+
+══════════════════════════════════════════════════════════════════════════════════
+ 2. هيكل الملفات الكامل | Complete File Structure
+══════════════════════════════════════════════════════════════════════════════════
+
+/workspace/
+│
+├── app.py                          ← Backend الموقع الأول (Flask, Port 5000)
+├── main.py                         ← نقطة تشغيل الموقع الأول
+│
+├── frontend/                       ← Frontend الموقع الأول
+│   ├── index.html                  ← الصفحة الرئيسية العامة للعميل
+│   ├── products.html               ← صفحة المنتجات العامة
+│   ├── about.html                  ← صفحة من نحن
+│   ├── contact.html                ← صفحة اتصل بنا
+│   ├── bookings.html               ← صفحة الحجوزات
+│   ├── login.html                  ← تسجيل دخول العميل
+│   ├── register.html               ← تسجيل عميل جديد
+│   ├── pages/
+│   │   └── blog.html               ← صفحة المدونة
+│   ├── admin/                      ← لوحة تحكم العميل (14 صفحة)
+│   │   ├── index.html              ← الرئيسية (إحصائيات)
+│   │   ├── products.html           ← إدارة المنتجات
+│   │   ├── orders.html             ← إدارة الطلبات
+│   │   ├── users.html              ← إدارة المستخدمين
+│   │   ├── content.html            ← إدارة المحتوى
+│   │   ├── media.html              ← مكتبة الوسائط
+│   │   ├── bookings.html           ← إدارة الحجوزات
+│   │   ├── coupons.html            ← الكوبونات
+│   │   ├── forms.html              ← منشئ النماذج
+│   │   ├── templates.html          ← اختيار القوالب
+│   │   ├── plugins.html            ← الإضافات
+│   │   ├── analytics.html          ← الإحصائيات
+│   │   ├── departments.html        ← الأقسام
+│   │   └── settings.html           ← الإعدادات
+│   ├── templates/                  ← ملفات معاينة القوالب (5 قوالب)
+│   │   ├── modern.html
+│   │   ├── business.html
+│   │   ├── ecommerce.html
+│   │   ├── blog.html
+│   │   └── portfolio.html
+│   └── assets/
+│       ├── css/admin.css
+│       └── js/
+│           ├── api.js              ← API client
+│           ├── auth.js             ← Authentication
+│           ├── admin.js            ← Admin dashboard logic
+│           └── i18n.js             ← Multi-language (AR/EN/RU)
+│
+├── platform/                       ← الموقع الثاني الكامل
+│   ├── app.py                      ← Backend الموقع الثاني (Flask, Port 8080)
+│   ├── main.py                     ← نقطة تشغيل الموقع الثاني
+│   └── frontend/                   ← Frontend الموقع الثاني
+│       ├── index.html              ← الصفحة التسويقية الرئيسية
+│       ├── login.html              ← تسجيل دخول السوبر أدمن
+│       ├── register.html           ← تسجيل عميل جديد (يحول لـ port 5000)
+│       └── admin/
+│           └── index.html          ← لوحة إدارة المنصة الكاملة
+│
+└── data/                           ← البيانات المشتركة (الوحيد المشترك)
+    ├── superadmin/
+    │   ├── admin.json              ← بيانات السوبر أدمن
+    │   └── tenants.json            ← قائمة جميع العملاء
+    └── tenants/
+        └── {tenant-id}/
+            ├── settings.json
+            ├── products.json
+            ├── orders.json
+            ├── users.json
+            ├── bookings.json
+            ├── coupons.json
+            ├── content.json
+            ├── media.json
+            ├── notifications.json
+            └── plugins.json
+
+══════════════════════════════════════════════════════════════════════════════════
+ 3. ما تم إنجازه ✅ | What's Completed
+══════════════════════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الموقع الأول — منصة العملاء (Port 5000)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Backend كامل (app.py — ~750 سطر):
+   - نظام مصادقة (تسجيل دخول، تسجيل خروج، رمز Token)
+   - API كاملة: منتجات، طلبات، مستخدمين، حجوزات، كوبونات، محتوى، وسائط
+   - API إضافات (10+ إضافة)، إعدادات، إحصائيات، قوالب
+   - عزل كامل للبيانات بين المستأجرين (Multi-Tenant)
+   - تشفير كلمات المرور (SHA-256)
+
+✅ الموقع العام للعميل (Public Website):
+   - الصفحة الرئيسية: عرض منتجات، أقسام، إعلانات
+   - صفحة المنتجات مع بحث وفلترة
+   - صفحة من نحن
+   - صفحة اتصل بنا
+   - صفحة الحجوزات
+   - المدونة
+   - تخصيص المحتوى من الإعدادات
+
+✅ لوحة تحكم العميل (Admin Dashboard — 14 صفحة):
+   - الرئيسية: إحصائيات، رسوم بيانية (Chart.js)
+   - المنتجات: إضافة/تعديل/حذف مع صور
+   - الطلبات: عرض وتتبع وتغيير الحالة
+   - المستخدمين: إضافة/تعديل/حذف
+   - المحتوى: إدارة الصفحات والمقالات
+   - مكتبة الوسائط
+   - الحجوزات: عرض وإدارة المواعيد
+   - الكوبونات: إنشاء وإدارة
+   - منشئ النماذج
+   - اختيار القوالب (5 قوالب)
+   - الإضافات: تفعيل/إيقاف (10+ إضافة)
+   - الإحصائيات التفصيلية
+   - الأقسام
+   - الإعدادات الكاملة (اسم، شعار، ألوان، معلومات الاتصال...)
+
+✅ دعم 3 لغات: عربي (RTL) + English + Русский مع ملف i18n.js
+
+✅ 5 قوالب احترافية في frontend/templates/ (معاينة فقط)
+
+✅ بيانات تجريبية: 6 عملاء مع بيانات كاملة
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الموقع الثاني — منصة الإدارة (Port 8080)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Backend كامل (platform/app.py — ~320 سطر):
+   - تسجيل دخول السوبر أدمن
+   - API إدارة المستأجرين (عرض، إنشاء، تعديل، حذف، إيقاف، تفعيل)
+   - API تسجيل العملاء الجدد (من الصفحة التسويقية)
+   - API إحصائيات المنصة
+   - API خطط الاشتراك
+
+✅ الصفحة التسويقية (index.html):
+   - Hero section مع عداد تجريبي متحرك
+   - قسم الإحصائيات
+   - قسم المميزات (6 ميزات مع أيقونات)
+   - قسم التكاملات (12 خدمة)
+   - قسم الأسعار (4 خطط: مجاني، مبتدئ، احترافي، مؤسسي)
+   - الأسئلة الشائعة (قابلة للطي)
+   - CTA section
+   - Footer مع روابط
+
+✅ صفحة تسجيل الدخول للسوبر أدمن (login.html)
+✅ صفحة تسجيل العملاء الجدد (register.html) — متعددة الخطوات
+✅ لوحة إدارة المنصة (admin/index.html) — إدارة العملاء والإحصائيات
+
+══════════════════════════════════════════════════════════════════════════════════
+ 4. ما تبقى تنفيذه ❌ | Remaining Tasks — Ordered by Priority
+══════════════════════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P1 - عاجل] إصلاح الروابط المكسورة على الموقع الثاني (Port 8080)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الملف: platform/frontend/index.html
+
+المشكلة: زر "شاهد العرض التجريبي" في hero يشير إلى href="#demo" لكن هذا
+القسم غير موجود في الصفحة.
+
+الحل المطلوب:
+أضف قسم id="demo" بعد قسم المميزات (بعد </section> الخاصة بـ #features)
+بالمحتوى التالي:
+
+<!-- Demo Section -->
+<section class="py-20 bg-gradient-to-br from-indigo-50 to-purple-50" id="demo">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <span class="text-indigo-600 font-semibold text-sm uppercase">عرض تجريبي</span>
+      <h2 class="text-4xl font-black text-gray-900 mt-2 mb-4">شاهد المنصة بنفسك</h2>
+      <p class="text-gray-500 text-lg">لوحة تحكم احترافية سهلة الاستخدام</p>
+    </div>
+    <div class="max-w-5xl mx-auto">
+      <!-- محاكاة لوحة التحكم -->
+      <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200">
+        <!-- شريط العنوان -->
+        <div class="bg-gray-100 px-4 py-3 flex items-center gap-3 border-b">
+          <div class="flex gap-2">
+            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+          </div>
+          <div class="flex-1 bg-white rounded-lg px-4 py-1.5 text-sm text-gray-500 flex items-center gap-2">
+            <i class="fas fa-lock text-green-500 text-xs"></i>
+            dashboard.cmspro.com/admin
+          </div>
+        </div>
+        <!-- محتوى محاكاة -->
+        <div class="flex h-80">
+          <!-- Sidebar -->
+          <div class="w-48 bg-indigo-900 p-4 flex flex-col gap-2">
+            <div class="text-white/60 text-xs font-bold uppercase mb-2">القائمة</div>
+            <div class="bg-white/20 rounded-lg px-3 py-2 text-white text-sm flex items-center gap-2">
+              <i class="fas fa-chart-pie text-xs"></i> الإحصائيات
+            </div>
+            <div class="px-3 py-2 text-white/60 text-sm flex items-center gap-2">
+              <i class="fas fa-box text-xs"></i> المنتجات
+            </div>
+            <div class="px-3 py-2 text-white/60 text-sm flex items-center gap-2">
+              <i class="fas fa-shopping-cart text-xs"></i> الطلبات
+            </div>
+            <div class="px-3 py-2 text-white/60 text-sm flex items-center gap-2">
+              <i class="fas fa-users text-xs"></i> العملاء
+            </div>
+            <div class="px-3 py-2 text-white/60 text-sm flex items-center gap-2">
+              <i class="fas fa-palette text-xs"></i> القوالب
+            </div>
+            <div class="px-3 py-2 text-white/60 text-sm flex items-center gap-2">
+              <i class="fas fa-cog text-xs"></i> الإعدادات
+            </div>
+          </div>
+          <!-- Main area -->
+          <div class="flex-1 p-4 bg-gray-50">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              <div class="bg-white rounded-xl p-3 shadow-sm text-center">
+                <div class="text-indigo-600 font-black text-xl">156</div>
+                <div class="text-gray-500 text-xs">منتج</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 shadow-sm text-center">
+                <div class="text-green-600 font-black text-xl">89</div>
+                <div class="text-gray-500 text-xs">طلب</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 shadow-sm text-center">
+                <div class="text-purple-600 font-black text-xl">$12K</div>
+                <div class="text-gray-500 text-xs">إيراد</div>
+              </div>
+              <div class="bg-white rounded-xl p-3 shadow-sm text-center">
+                <div class="text-orange-600 font-black text-xl">234</div>
+                <div class="text-gray-500 text-xs">عميل</div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm">
+              <div class="flex justify-between items-center mb-3">
+                <span class="font-bold text-gray-800 text-sm">المبيعات هذا الشهر</span>
+                <span class="text-green-600 text-xs font-bold">↑ 23%</span>
+              </div>
+              <!-- محاكاة رسم بياني -->
+              <div class="flex items-end gap-1 h-16">
+                <div class="bg-indigo-200 rounded-t flex-1" style="height:40%"></div>
+                <div class="bg-indigo-300 rounded-t flex-1" style="height:60%"></div>
+                <div class="bg-indigo-400 rounded-t flex-1" style="height:45%"></div>
+                <div class="bg-indigo-500 rounded-t flex-1" style="height:80%"></div>
+                <div class="bg-indigo-600 rounded-t flex-1" style="height:65%"></div>
+                <div class="bg-indigo-700 rounded-t flex-1" style="height:90%"></div>
+                <div class="bg-indigo-800 rounded-t flex-1" style="height:70%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-8">
+        <a href="register.html" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-bold text-lg transition shadow-lg shadow-indigo-200">
+          <i class="fas fa-rocket"></i> ابدأ مجاناً — بدون بطاقة ائتمان
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P1 - عاجل] إضافة القائمة المتجاوبة للموبايل (الموقع الثاني)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الملف: platform/frontend/index.html
+
+المشكلة: الـ nav بها class="hidden md:flex" للروابط ولكن لا يوجد
+زر hamburger للموبايل، فتظهر الصفحة بدون nav على الموبايل.
+
+الحل:
+1. أضف زر hamburger في الـ nav (يظهر على الموبايل فقط):
+   <button id="menu-btn" onclick="toggleMenu()" class="md:hidden p-2 text-gray-600">
+     <i class="fas fa-bars text-xl"></i>
+   </button>
+
+2. أضف قائمة موبايل منسدلة بعد الـ nav مباشرة:
+   <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg">
+     <div class="container mx-auto px-4 py-4 flex flex-col gap-3">
+       <a href="#features" onclick="toggleMenu()" class="py-2 text-gray-700 font-medium">المميزات</a>
+       <a href="#demo" onclick="toggleMenu()" class="py-2 text-gray-700 font-medium">العرض التجريبي</a>
+       <a href="#pricing" onclick="toggleMenu()" class="py-2 text-gray-700 font-medium">الأسعار</a>
+       <a href="#integrations" onclick="toggleMenu()" class="py-2 text-gray-700 font-medium">التكاملات</a>
+       <a href="#faq" onclick="toggleMenu()" class="py-2 text-gray-700 font-medium">الأسئلة الشائعة</a>
+       <hr>
+       <a href="login.html" class="py-2 text-gray-700 font-medium">تسجيل الدخول</a>
+       <a href="register.html" class="bg-indigo-600 text-white py-3 px-4 rounded-xl font-bold text-center">ابدأ مجاناً</a>
+     </div>
+   </div>
+
+3. أضف JavaScript في نهاية الصفحة (قبل </body>):
+   function toggleMenu() {
+     document.getElementById('mobile-menu').classList.toggle('hidden');
+   }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P1 - عاجل] إصلاح رابط نجاح التسجيل (الموقع الثاني)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الملف: platform/frontend/register.html
+
+المشكلة: بعد نجاح التسجيل، يظهر زر "تسجيل الدخول" يشير إلى login.html
+(صفحة تسجيل دخول السوبر أدمن على port 8080). هذا خطأ لأن العميل المسجّل
+يجب أن يسجل دخوله على الموقع الأول (port 5000).
+
+الحل:
+في success-card (div#success-card):
+- غيّر:   <a href="login.html" ...>تسجيل الدخول</a>
+- إلى:    <a href="http://localhost:5000/login.html" ...>تسجيل الدخول للوحة التحكم</a>
+
+ملاحظة للمبرمج: في Replit، port 5000 هو الـ Default domain.
+في بيئة الإنتاج، استبدل localhost:5000 بالدومين الفعلي للـ Client Platform.
+
+أضف أيضاً note توضيحي تحت الزر:
+<p class="text-gray-500 text-sm mt-4">
+  <i class="fas fa-info-circle text-blue-500 ml-1"></i>
+  لوحة تحكم موقعك موجودة على عنوان مختلف عن هذه الصفحة التسويقية
+</p>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P1 - عاجل] إنشاء صفحة سياسة الخصوصية وشروط الاستخدام
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الملفات المطلوبة:
+- platform/frontend/privacy.html
+- platform/frontend/terms.html
+
+في index.html السفلي (footer)، غيّر:
+  <a href="#">سياسة الخصوصية</a>
+  <a href="#">شروط الاستخدام</a>
+إلى:
+  <a href="privacy.html">سياسة الخصوصية</a>
+  <a href="terms.html">شروط الاستخدام</a>
+
+نفس التعديل في register.html على روابط:
+  <a href="#">شروط الاستخدام</a>
+  <a href="#">سياسة الخصوصية</a>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P2 - مهم] تصميم متجاوب — إصلاح Overflow في الموبايل
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+الموقع الثاني (platform/frontend/index.html):
+- قسم الأسعار: على الشاشات الصغيرة جداً (<380px)، الـ grid cols قد تتجاوز
+  الشاشة. أضف overflow-x-hidden على الـ <body>
+  وتأكد أن pricing section يستخدم: grid-cols-1 sm:grid-cols-2 lg:grid-cols-4
+- بطاقة Pro الشهيرة: لديها position:relative لشارة "الأكثر شيوعاً"، قد
+  تختفي على الموبايل. أضف mt-6 على الموبايل.
+
+الموقع الأول (frontend/admin/):
+- الـ sidebar في صفحات admin على الموبايل تأخذ عرضاً كبيراً.
+  المطلوب: إضافة sidebar collapse button على الموبايل.
+  في كل صفحة admin، أضف:
+  <button id="sidebar-toggle" class="md:hidden fixed top-4 right-4 z-50 ...">
+    <i class="fas fa-bars"></i>
+  </button>
+  وأضف class="transform -translate-x-full md:translate-x-0 transition-transform"
+  على الـ sidebar div، ثم JavaScript لتبديل الحالة.
+
+الصفحات العامة للعميل (frontend/index.html, products.html):
+- التأكد من max-w-screen-xl و overflow-x-hidden على الـ body
+- الـ nav: مثل الموقع الثاني، أضف hamburger menu إذا لم يوجد
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P2 - مهم] تفعيل نظام القوالب الديناميكي على الموقع الأول
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+الحالة الحالية:
+- الموقع العام (frontend/index.html) يعمل بتصميم ثابت بغض النظر عن القالب
+  المختار في لوحة التحكم.
+- عند تغيير القالب من الـ admin، لا يتغير شكل الموقع العام.
+
+المطلوب:
+1. في app.py، عند تقديم index.html، أضف logic لقراءة القالب من settings.json
+2. أنشئ 5 قوالب HTML منفصلة للموقع العام:
+   frontend/templates/public/
+   ├── modern/        ← index.html, products.html, about.html, contact.html
+   ├── business/      ← نفس الصفحات بتصميم مختلف
+   ├── ecommerce/     ← نفس الصفحات بتصميم متجر متقدم
+   ├── blog/          ← نفس الصفحات بتصميم مدونة
+   └── portfolio/     ← نفس الصفحات بتصميم ملف أعمال
+
+3. في app.py، عند الـ route /:
+   settings = load_settings(tenant_id)
+   template = settings.get('template', 'modern')
+   return send_from_directory(f'frontend/templates/public/{template}', 'index.html')
+
+أو بدلاً من ذلك، استخدم CSS variables لتغيير الألوان فقط:
+   في index.html، أضف style tag يحمّل من API:
+   <style id="theme-style"></style>
+   <script>
+   fetch('/api/settings').then(r=>r.json()).then(s => {
+     document.getElementById('theme-style').textContent = `
+       :root {
+         --primary: ${s.primaryColor || '#6366f1'};
+         --secondary: ${s.secondaryColor || '#8b5cf6'};
+       }
+     `;
+   });
+   </script>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P2 - مهم] حذف مجلد frontend/superadmin/ من الموقع الأول
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+المشكلة: يوجد مجلد frontend/superadmin/ في الموقع الأول (port 5000)
+يحتوي على لوحة تحكم خاصة بالسوبر أدمن. هذا يخلط بين الموقعين.
+
+المطلوب:
+- احذف مجلد frontend/superadmin/ بالكامل من الموقع الأول
+- في app.py، احذف أي routes تخدم /superadmin/ pages
+- (الـ API endpoints /api/superadmin/* يمكن الإبقاء عليها للتوافق)
+- تأكد أن لوحة الإدارة الرئيسية موجودة فقط في platform/frontend/admin/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P2 - مهم] إضافة صفحة لوحة تحكم العميل المباشرة بعد تسجيل الدخول
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+الملفات: frontend/login.html + frontend/assets/js/auth.js
+
+المطلوب:
+- عند نجاح تسجيل الدخول، يتم redirect إلى /admin/index.html (يعمل بالفعل)
+- لكن تأكد أن في أول مرة (حساب جديد) يتم عرض:
+  "مرحباً! لإعداد موقعك اختر قالباً أولاً" مع redirect لـ /admin/templates.html
+- هذا يتطلب إضافة حقل is_first_login: true في users.json ثم تحويله إلى false
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P3 - تحسين] اكتمال نظام رفع الصور الفعلي
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+الحالة الحالية: رفع الصور في المنتجات يحفظ اسم الملف فقط لكن لا يرفع
+الملف فعلياً على السيرفر.
+
+المطلوب في app.py:
+   @app.route('/api/media/upload', methods=['POST'])
+   def upload_media():
+       file = request.files['file']
+       if file:
+           filename = secure_filename(file.filename)
+           upload_path = f'data/tenants/{tenant_id}/uploads/'
+           os.makedirs(upload_path, exist_ok=True)
+           file.save(os.path.join(upload_path, filename))
+           url = f'/api/media/files/{filename}'
+           # حفظ في media.json
+           ...
+           return jsonify({'success': True, 'url': url})
+
+   @app.route('/api/media/files/<filename>')
+   def serve_media(filename):
+       return send_from_directory(f'data/tenants/{tenant_id}/uploads/', filename)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P3 - تحسين] إضافة قسم "كيف يعمل" في الصفحة التسويقية (Port 8080)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الملف: platform/frontend/index.html
+المكان: بعد قسم Stats وقبل قسم Features
+
+أضف section id="how-it-works":
+3 خطوات مع أيقونات كبيرة:
+1. سجّل مجاناً (60 ثانية)
+2. اختر قالبك وخصصه
+3. شارك موقعك واستقبل طلباتك
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P3 - تحسين] إضافة قسم آراء العملاء (Testimonials) في الصفحة التسويقية
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الملف: platform/frontend/index.html
+المكان: بعد قسم الأسعار وقبل FAQ
+
+أضف 3-4 بطاقات testimonial مع صورة وهمية، اسم، مسمى وظيفي، وتقييم نجوم.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P3 - تحسين] تفعيل Stripe/PayPal للاشتراكات الفعلية
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+الحالة الحالية: الأسعار معروضة لكن الدفع الفعلي غير متصل.
+
+المطلوب في platform/app.py:
+- إضافة متغيرات بيئة: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
+- إضافة endpoint: POST /api/create-checkout-session
+  يقوم بإنشاء Stripe Checkout session وإرجاع checkout URL
+- إضافة endpoint: POST /api/webhook/stripe
+  يستقبل webhook events ويحدث حالة الاشتراك في tenants.json
+
+الملفات المطلوبة:
+  platform/app.py (إضافة Stripe routes)
+  platform/frontend/register.html (إضافة redirect لـ Stripe checkout)
+  platform/frontend/success.html (صفحة نجاح الدفع)
+  platform/frontend/cancel.html (صفحة إلغاء الدفع)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[P4 - مستقبلي] إدارة الدومين المخصص لكل عميل
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+في الوضع الحالي: كل العملاء يعملون على نفس الـ Port 5000.
+التمييز يتم عبر: قراءة tenant_id من الـ Token بعد تسجيل الدخول.
+
+المطلوب للدومينات المخصصة:
+1. في app.py، استقبل الـ request وافحص الـ Host header
+2. في tenants.json أضف حقل: "domain": "client-custom-domain.com"
+3. في كل request: ابحث عن tenant بناءً على Host header أو subdomain
+4. هذا يتطلب Nginx/Caddy كـ reverse proxy أو Cloudflare Workers
+
+══════════════════════════════════════════════════════════════════════════════════
+ 5. APIs الكاملة | All API Endpoints
+══════════════════════════════════════════════════════════════════════════════════
+
+--- Client App (Port 5000) ---
+
+Auth:
+  POST  /api/auth/register         body: {email, password, companyName, ownerName}
+  POST  /api/auth/login            body: {email, password}
+  GET   /api/auth/me               header: X-Auth-Token
+
+SuperAdmin (accessible from port 5000 too):
+  POST  /api/superadmin/login      body: {username, password}
+  GET   /api/superadmin/stats      header: X-Admin-Token
+  GET   /api/superadmin/tenants    header: X-Admin-Token
+  POST  /api/superadmin/tenants    header: X-Admin-Token
+  PUT   /api/superadmin/tenants/:id
+  DELETE /api/superadmin/tenants/:id
+
+Products:
+  GET   /api/products              header: X-Auth-Token
+  POST  /api/products              header: X-Auth-Token, body: {name, price, ...}
+  PUT   /api/products/:id
+  DELETE /api/products/:id
+
+Orders:
+  GET   /api/orders                header: X-Auth-Token
+  POST  /api/orders
+  PUT   /api/orders/:id
+  DELETE /api/orders/:id
+
+Users: GET/POST/PUT/DELETE /api/users (/:id)
+Bookings: GET/POST/PUT/DELETE /api/bookings (/:id)
+Coupons: GET/POST/PUT/DELETE /api/coupons (/:id)
+Content: GET/POST/PUT/DELETE /api/content (/:id)
+Media: GET/POST /api/media, DELETE /api/media/:id
+
+Plugins:
+  GET  /api/plugins
+  POST /api/plugins/:id/toggle
+  POST /api/plugins/:id/config
+
+Settings:
+  GET  /api/settings
+  PUT  /api/settings               body: {siteName, tagline, primaryColor, ...}
+
+Stats: GET /api/stats
+Template: GET/PUT /api/template    body: {template: 'modern'}
+Notifications: GET /api/notifications
+
+--- Platform App (Port 8080) ---
+
+  POST /api/register               body: {email, password, companyName, ownerName}
+  POST /api/admin/login            body: {username, password}
+  GET  /api/admin/me               header: X-Admin-Token
+  GET  /api/admin/stats            header: X-Admin-Token
+  GET  /api/admin/tenants          header: X-Admin-Token
+  POST /api/admin/tenants          header: X-Admin-Token
+  PUT  /api/admin/tenants/:id
+  DELETE /api/admin/tenants/:id
+  POST /api/admin/tenants/:id/suspend
+  POST /api/admin/tenants/:id/activate
+  GET  /api/plans                  (public, no auth)
+
+══════════════════════════════════════════════════════════════════════════════════
+ 6. بيانات الاختبار | Test Credentials
+══════════════════════════════════════════════════════════════════════════════════
+
+الموقع الأول — لوحة تحكم العميل (Port 5000 / login.html):
+  admin@cmspro.com     | admin123  | خطة Pro
+  techstore@example.com| pass123   | خطة Starter
+  fashion@example.com  | pass123   | خطة Pro
+  consulting@example.com| pass123  | خطة Enterprise
+  restaurant@example.com| pass123  | خطة Free
+  organic@example.com  | pass123   | موقوف
+
+الموقع الثاني — إدارة المنصة (Port 8080 / admin/index.html):
+  username: superadmin | password: admin123
+
+══════════════════════════════════════════════════════════════════════════════════
+ 7. هيكل ملفات البيانات | Data File Schemas
+══════════════════════════════════════════════════════════════════════════════════
+
+data/superadmin/admin.json:
+{
+  "username": "superadmin",
+  "password": "<sha256>",
+  "token": "<token>"
+}
+
+data/superadmin/tenants.json:
+[
+  {
+    "id": "default",
+    "email": "admin@cmspro.com",
+    "password": "<sha256>",
+    "token": "<token>",
+    "companyName": "CMS Pro Demo",
+    "ownerName": "Ahmed",
+    "plan": "pro",
+    "status": "active",
+    "createdAt": "2024-01-15T10:00:00",
+    "domain": null
+  }
+]
+
+data/tenants/{id}/settings.json:
+{
+  "siteName": "My Site",
+  "tagline": "Welcome",
+  "primaryColor": "#6366f1",
+  "secondaryColor": "#8b5cf6",
+  "template": "modern",
+  "language": "ar",
+  "phone": "",
+  "email": "",
+  "address": "",
+  "logo": null
+}
+
+data/tenants/{id}/products.json: []
+  → [{id, name, description, price, category, stock, image, status, createdAt}]
+
+data/tenants/{id}/orders.json: []
+  → [{id, customerName, customerEmail, items:[{productId, qty, price}],
+      total, status, createdAt}]
+
+══════════════════════════════════════════════════════════════════════════════════
+ 8. تقنيات المشروع | Tech Stack
+══════════════════════════════════════════════════════════════════════════════════
+
+Backend:
+  Python 3.11 + Flask 3.0 + Flask-CORS
+  تخزين: JSON files (لا قاعدة بيانات)
+  مصادقة: Token-based (SHA-256 + secrets.token_hex)
+  تشغيل: python main.py (Port 5000) | cd platform && python main.py (Port 8080)
+
+Frontend:
+  HTML5 + CSS3 + Vanilla JavaScript (بدون Framework)
+  Tailwind CSS (CDN) — Utility-first
+  Font Awesome 6.4 — الأيقونات
+  Google Fonts Cairo — الخط العربي
+  Chart.js — الرسوم البيانية
+
+بيئة التشغيل (Replit):
+  Workflow 1: "Start application" → python main.py
+  Workflow 2: "Start platform" → cd platform && python main.py
+
+══════════════════════════════════════════════════════════════════════════════════
+ 9. ملخص الأولويات للمبرمج | Priority Summary for Developer
+══════════════════════════════════════════════════════════════════════════════════
+
+أهم 5 مهام يجب تنفيذها فوراً:
+
+1. [30 دقيقة] أضف قسم #demo في platform/frontend/index.html
+   → انسخ كود القسم من الفقرة [P1] أعلاه وضعه بعد </section> الخاصة بـ #features
+
+2. [20 دقيقة] أضف قائمة موبايل (hamburger) في platform/frontend/index.html
+   → انظر الكود في فقرة [P1] أعلاه
+
+3. [10 دقيقة] صحح رابط نجاح التسجيل في platform/frontend/register.html
+   → غيّر href="login.html" إلى href="http://PORT5000/login.html"
+
+4. [20 دقيقة] أنشئ platform/frontend/privacy.html و terms.html
+   → صفحتان بسيطتان وصل إليهما من footer
+
+5. [60 دقيقة] إصلاح responsive الـ admin dashboard في frontend/admin/
+   → أضف sidebar toggle button للموبايل في كل صفحة admin
+
+══════════════════════════════════════════════════════════════════════════════════
+ 10. ملاحظات هامة للمبرمج | Important Notes for Developer
+══════════════════════════════════════════════════════════════════════════════════
+
+1. الموقعان منفصلان تماماً: لا تخلط بين frontend/ (الموقع 1) وplatform/frontend/
+   (الموقع 2). كل منهما له backend مستقل.
+
+2. الـ API base URL:
+   - الموقع الأول: window.API_BASE = window.location.origin (port 5000)
+   - الموقع الثاني: window.API_BASE = window.location.origin (port 8080)
+   - لا تستخدم localhost مطلقاً في الـ frontend code (لن يعمل مع Replit proxy)
+
+3. الـ Token يُحفظ في localStorage:
+   - الموقع الأول: localStorage.getItem('auth_token')
+   - الموقع الثاني: localStorage.getItem('platform_admin_token')
+
+4. في Replit: port 5000 هو الـ main domain، وport 8080 يحتاج إضافة :8080
+
+5. مجلد frontend/superadmin/ (في الموقع الأول) متبقٍّ من نسخة قديمة.
+   يجب حذفه — إدارة المنصة موجودة في platform/frontend/admin/ فقط.
+
+6. عند تعديل admin dashboard pages في frontend/admin/، تأكد من:
+   - إبقاء التوافق مع API endpoints المذكورة في هذا الملف
+   - إبقاء نظام multi-language من i18n.js
+   - عدم كسر auth check في أول السكريبت في كل صفحة
+
+══════════════════════════════════════════════════════════════════════════════════
